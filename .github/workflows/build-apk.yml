@@ -1,0 +1,26 @@
+name: Creer APK
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decompresser le projet
+        run: |
+          if [ -f GestionTelephoneAndroid.zip ]; then unzip -o GestionTelephoneAndroid.zip; fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+      - name: Compiler APK
+        working-directory: GestionTelephoneAndroid
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GestionTelephone-APK
+          path: GestionTelephoneAndroid/app/build/outputs/apk/debug/app-debug.apk
